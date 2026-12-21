@@ -26,23 +26,7 @@
                 <div class="card">
                     <div class="card-body">
                         <div class="p-4 border rounded">
-
-                            <div class="row g-3 needs-validation">
-                                <div class="col-md-6">
-                                    <label for="name" class="form-label">Name </label>
-                                    <input type="text" class="form-control" id="name" value="{{ $course->name }}"
-                                        name="name" placeholder="Enter Name" required>
-                                    <div class="valid-feedback">Looks good!</div>
-                                </div>
-                                <div class="col-md-6">
-                                    <label for="duration" class="form-label">Duration</label>
-                                    <input type="text" class="form-control" id="duration" name="duration"
-                                        value="{{ $course->duration }}" placeholder="Duration" required>
-                                </div>
-                                <div class="col-12">
-                                    <button class="btn btn-primary" type="submit">Update</button>
-                                </div>
-                            </div>
+                            @include('master.course._form', ['course' => $course, 'submitLabel' => 'Update'])
                         </div>
                     </div>
                 </div>

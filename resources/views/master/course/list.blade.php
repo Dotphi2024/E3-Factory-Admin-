@@ -18,8 +18,12 @@
                     <thead>
                         <tr>
                             <th>No</th>
-                            <th>Name </th>
+                            <th>Image</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Instructor</th>
                             <th>Duration</th>
+                            <th>Price</th>
                             <th>Created By</th>
                             <th>Created At</th>
                             <th>Actions</th>
@@ -29,8 +33,28 @@
                         @foreach ($courses as $key => $course)
                             <tr>
                                 <td>{{ $loop->iteration }}</td>
+                                <td>
+                                    @if ($course->image)
+                                        <img src="{{ asset('uploads/courses/' . $course->image) }}" alt="{{ $course->name }}"
+                                            style="height: 45px; width: 65px; object-fit: cover; border-radius: 6px;">
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @endif
+                                </td>
                                 <td>{{ $course->name }}</td>
+                                <td>{{ $course->category ?? '-' }}</td>
+                                <td>{{ $course->instructor ?? '-' }}</td>
                                 <td>{{ $course->duration }}</td>
+                                <td>
+                                    @if ($course->price !== null)
+                                        ₹{{ number_format($course->price, 2) }}
+                                        @if ($course->original_price !== null && $course->original_price > $course->price)
+                                            <br><small class="text-muted text-decoration-line-through">₹{{ number_format($course->original_price, 2) }}</small>
+                                        @endif
+                                    @else
+                                        -
+                                    @endif
+                                </td>
                                 <td>{{ $course->addedBy ? $course->addedBy->name : '' }}</td>
                                 <td>{{ $course->created_at->format('d-m-Y') }}</td>
                                 <td>

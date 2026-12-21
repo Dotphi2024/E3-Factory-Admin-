@@ -600,7 +600,11 @@ class ApiController extends Controller
     }
 
     public function getCourses(){
-        $courses = Course::orderBy('id', 'desc')->get();
+        $courses = Course::where('is_active', 1)
+            ->orderBy('id', 'desc')
+            ->get()
+            ->map(fn ($course) => $this->formatCourse($course));
+
         return response()->json([
             'success' => true,
             'message' => 'Programs fetched successfully',
@@ -608,6 +612,71 @@ class ApiController extends Controller
                 'programs' => $courses
             ]
         ]);
+    }
+
+    public function getWebsiteCourses(){
+        $courses = Course::where('is_active', 1)
+            ->orderBy('id', 'desc')
+            ->get()
+            ->map(fn ($course) => $this->formatCourse($course));
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Courses fetched successfully',
+            'data'=>[
+                'courses' => $courses
+            ]
+        ]);
+    }
+
+    public function getWebsiteCourseDetails(Request $request){
+        $validator = \Validator::make($request->all(), [
+            'id' => 'required|integer',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->getMessageBag()->first(),
+            ], 400);
+        }
+
+        $course = Course::where('is_active', 1)->find($request->id);
+        if (!$course) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Course not found',
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Course details fetched successfully',
+            'data' => [
+                'course' => $this->formatCourse($course),
+            ],
+        ]);
+    }
+
+    private function formatCourse(Course $course): array
+    {
+        $splitLines = fn (?string $text): array => $text
+            ? array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $text))))
+            : [];
+
+        $splitComma = fn (?string $text): array => $text
+            ? array_values(array_filter(array_map('trim', explode(',', $text))))
+            : [];
+
+        $data = $course->toArray();
+        $data['image_url'] = $course->image ? asset('uploads/courses/' . $course->image) : null;
+        $data['calendar_image_url'] = $course->calendar_image ? asset('uploads/courses/' . $course->calendar_image) : null;
+        $data['highlights_list'] = $splitLines($course->highlights);
+        $data['requirements_list'] = $splitLines($course->requirements);
+        $data['audience_list'] = $splitLines($course->audience);
+        $data['tags_list'] = $splitComma($course->tags);
+
+        return $data;
     }
 
     public function getBatchByCourse(){

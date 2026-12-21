@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Controllers\Api\ParticipantApiController;
 use App\Http\Controllers\Api\RazorpayPaymentController;
+use App\Http\Controllers\Api\WebsiteCourseCartController;
 
 /*
 |--------------------------------------------------------------------------
@@ -59,6 +60,16 @@ Route::get('get-guest-home-page-content', [ApiController::class, 'getGuestHomePa
 
 // Get Courses
 Route::get('getPrograms', [ApiController::class, 'getCourses']);
+Route::get('getWebsiteCourses', [ApiController::class, 'getWebsiteCourses']);
+Route::get('getWebsiteCourseDetails', [ApiController::class, 'getWebsiteCourseDetails']);
+
+// Website Course Cart (public browsing & cart)
+Route::prefix('cart')->group(function () {
+    Route::get('/', [WebsiteCourseCartController::class, 'getCart']);
+    Route::post('add', [WebsiteCourseCartController::class, 'addToCart']);
+    Route::post('remove', [WebsiteCourseCartController::class, 'removeFromCart']);
+    Route::post('clear', [WebsiteCourseCartController::class, 'clearCart']);
+});
 
 // Get Batch by Course
 Route::get('getBatchByProgram', [ApiController::class, 'getBatchByCourse']);
@@ -167,6 +178,13 @@ Route::middleware(['verify_auth_token'])->group(function () {
     // Candidate Replacement APIs
     Route::post('request-candidate-replacement', [ParticipantApiController::class, 'requestCandidateReplacement']);
     Route::get('get-candidate-replacement-status', [ParticipantApiController::class, 'getCandidateReplacementStatus']);
+
+    // Website Course Checkout (requires registered/logged-in participant)
+    Route::prefix('checkout')->group(function () {
+        Route::post('create-order', [WebsiteCourseCartController::class, 'createOrder']);
+        Route::post('verify-payment', [WebsiteCourseCartController::class, 'verifyPayment']);
+        Route::get('order-status', [WebsiteCourseCartController::class, 'orderStatus']);
+    });
 });
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();

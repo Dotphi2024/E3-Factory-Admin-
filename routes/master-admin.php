@@ -72,7 +72,7 @@ Route::middleware(['auth'])->prefix('master')->group(function () {
         Route::get('delete/{id}', [UserController::class, 'delete'])->name('master.users.delete')->middleware('permission:users delete');
     });
 
-    // Courses
+    // Courses (Programs)
     Route::prefix('courses')->group(function(){
         Route::get('list', [CourseController::class, 'list'])->name('master.courses.list')->middleware('permission:course list');
         Route::get('add', [CourseController::class, 'add'])->name('master.courses.add')->middleware('permission:course add');

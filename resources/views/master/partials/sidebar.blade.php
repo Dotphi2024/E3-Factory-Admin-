@@ -31,6 +31,13 @@
                     <div class="menu-title">Programs</div>
                 </a>
             </li>
+            <li>
+                <a href="{{ route('master.course-orders.list') }}">
+                    <div class="parent-icon"><ion-icon name="cart-outline"></ion-icon>
+                    </div>
+                    <div class="menu-title">Course Orders</div>
+                </a>
+            </li>
         @endcan
         @can('batch list')
             <li>

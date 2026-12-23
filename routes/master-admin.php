@@ -6,6 +6,7 @@ use App\Http\Controllers\MasterAdmin\SettingController;
 use App\Http\Controllers\MasterAdmin\RolesController;
 use App\Http\Controllers\MasterAdmin\UserController;
 use App\Http\Controllers\MasterAdmin\CourseController;
+use App\Http\Controllers\MasterAdmin\CourseOrderController;
 use App\Http\Controllers\MasterAdmin\BatchController;
 use App\Http\Controllers\MasterAdmin\ParticipantController;
 use App\Http\Controllers\MasterAdmin\CoachController;
@@ -80,6 +81,11 @@ Route::middleware(['auth'])->prefix('master')->group(function () {
         Route::get('edit/{id}', [CourseController::class, 'edit'])->name('master.courses.edit')->middleware('permission:course edit');
         Route::post('edit/{id}', [CourseController::class, 'update'])->name('master.courses.update')->middleware('permission:course edit');
         Route::get('delete/{id}', [CourseController::class, 'delete'])->name('master.courses.delete')->middleware('permission:course delete');
+    });
+
+    // Website Course Orders
+    Route::prefix('course-orders')->group(function(){
+        Route::get('list', [CourseOrderController::class, 'list'])->name('master.course-orders.list')->middleware('permission:course list');
     });
 
     // Batches

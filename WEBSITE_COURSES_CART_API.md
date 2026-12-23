@@ -18,7 +18,7 @@ NEXT_PUBLIC_API_BASE_URL=http://localhost/E3-Factory-Admin-/public/api
 ## 1. Courses Listing & Details
 
 ### 1.1 List Active Programs / Courses
-- **Method & Path:** `GET /api/getPrograms` (alias: `GET /api/getWebsiteCourses`)
+- **Method & Path:** `GET /api/getPrograms` (returns `data.programs`) or `GET /api/getWebsiteCourses` (returns `data.courses`)
 - **Response (`200`):**
 ```json
 {
@@ -44,8 +44,8 @@ NEXT_PUBLIC_API_BASE_URL=http://localhost/E3-Factory-Admin-/public/api
         "tags": "E3, E3 in Actions Series",
         "audience": "Individuals seeking to enhance leadership skills",
         "is_active": 1,
-        "image_url": "http://localhost/E3-Factory-Admin-/public/uploads/website-courses/...",
-        "calendar_image_url": "http://localhost/E3-Factory-Admin-/public/uploads/website-courses/...",
+        "image_url": "http://localhost/E3-Factory-Admin-/public/uploads/courses/...",
+        "calendar_image_url": "http://localhost/E3-Factory-Admin-/public/uploads/courses/...",
         "highlights_list": ["22 classrooms (online sessions)", "3 Weekends (full day offline session)"],
         "requirements_list": ["Commitment to attend all sessions"],
         "audience_list": ["Individuals seeking to enhance leadership skills"],
@@ -105,7 +105,7 @@ NEXT_PUBLIC_API_BASE_URL=http://localhost/E3-Factory-Admin-/public/api
         "instructor": "Avinash Sisode",
         "duration": "9 Months",
         "start_date": "1st September",
-        "image_url": "http://localhost/E3-Factory-Admin-/public/uploads/website-courses/...",
+        "image_url": "http://localhost/E3-Factory-Admin-/public/uploads/courses/...",
         "original_price": 25000,
         "unit_price": 10000,
         "quantity": 1,
@@ -192,11 +192,12 @@ Before calling `/api/checkout/*`, the user must have a valid `token`:
   }
 }
 ```
-> Pass `razorpay_key`, `amount` (paise), `currency`, and `razorpay_order_id` to the Razorpay Web Checkout modal (`new window.Razorpay(options).open()`).
+> Pass `razorpay_key`, `amount` (paise), `currency`, and `razorpay_order_id` to the Razorpay Web Checkout modal (`https://checkout.razorpay.com/v1/checkout.js` → `new window.Razorpay(options).open()`). No Razorpay secret or key is needed in frontend `.env`.
 
-### 3.2 Verify Razorpay Payment
+### 4.2 Verify Razorpay Payment
 Call this inside Razorpay's `handler(response)` callback after payment succeeds:
 - **Method & Path:** `POST /api/checkout/verify-payment`
+- **Headers:** `Authorization: Bearer <token>`
 - **Body (JSON):**
 ```json
 {
@@ -222,8 +223,9 @@ Call this inside Razorpay's `handler(response)` callback after payment succeeds:
 ```
 > On success, the backend automatically clears the cart for that `cart_token`.
 
-### 3.3 Check Order Status
+### 4.3 Check Order Status
 - **Method & Path:** `GET /api/checkout/order-status?order_number={order_number}` (or `?razorpay_order_id={razorpay_order_id}`)
+- **Headers:** `Authorization: Bearer <token>`
 - **Response (`200`):** Returns `{ success: true, data: { order: { ... } } }`.
 
 ---

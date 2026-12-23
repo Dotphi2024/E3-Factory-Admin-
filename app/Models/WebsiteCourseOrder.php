@@ -35,4 +35,9 @@ class WebsiteCourseOrder extends Model
     {
         return $this->hasMany(WebsiteCourseOrderItem::class, 'website_course_order_id');
     }
+
+    public function participant()
+    {
+        return $this->belongsTo(Participant::class, 'participant_id');
+    }
 }
